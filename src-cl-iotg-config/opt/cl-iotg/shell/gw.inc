@@ -40,3 +40,6 @@ export GW_BLKDEV_HOME=/dev
 
 ## NULL devices
 export GW_NULL_DEV=null
+
+## TTY
+export GW_ACCESS_TTY=tty

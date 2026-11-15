@@ -15,6 +15,23 @@ declare -A CELL_USB_IDPROD=(
 		[T910G]="1031"
 )
 
+### MESH
+export GW_ACCESS_MESH_HOME=${GW_ACCESS_NET}/mesh
+export GW_ACCESS_MESH=${GW_ACCESS_TTY}
+export MESH_USB_HOME=${USB_BUS}/3-1/3-1.4
+export MESH_USB_DEV=${MESH_USB_HOME}/3-1.4:1.0
+export MESH_DEVID_HOME=${MESH_USB_HOME}
+export IDVENDOR=idVendor
+export IDPROD=idProduct
+export _SUBTYPE=subtype
+declare -a MESH_SUBTYPE=("NORD")
+declare -A MESH_USB_IDVENDOR=(
+		[NORD]="37a1"
+)
+declare -A MESH_USB_IDPROD=(
+		[NORD]="0101"
+)
+
 ## LEDs
 declare -a IOTG_ULED_ARR=("Green_A" "Red_A")
 function gw_get_uled_arr() {
@@ -74,6 +91,28 @@ function gw_get_blkdev_name() {
 			echo ${GW_NULL_DEV}
 			;;
 	esac
+}
+
+function gw_grant_access_board() {
+	# MESH devices
+	if [[ -d ${MESH_DEVID_HOME} ]] ; then
+		mkdir -p ${GW_ACCESS_MESH_HOME}
+		if [[ -d ${MESH_USB_DEV}/tty ]] ; then
+			local mesh=$(ls ${MESH_USB_DEV}/tty)
+			ln -s $(readlink -f /dev/${mesh}) ${GW_ACCESS_MESH_HOME}/${GW_ACCESS_MESH}
+		fi
+		local idvendor=$(cat ${MESH_DEVID_HOME}/${IDVENDOR})
+		local idprod=$(cat ${MESH_DEVID_HOME}/${IDPROD})
+		for s in ${MESH_SUBTYPE[@]} ; do
+			if [[ "${idvendor,,}" == ${MESH_USB_IDVENDOR[${s}]} ]] ; then
+				if [[ "${idprod,,}" == ${MESH_USB_IDPROD[${s}]} ]] ; then
+					# Set subtype: NORD or ...
+					touch ${GW_ACCESS_MESH_HOME}/${_SUBTYPE}.${s}
+					break
+				fi
+			fi
+		done
+	fi
 }
 
 ## Configuration
