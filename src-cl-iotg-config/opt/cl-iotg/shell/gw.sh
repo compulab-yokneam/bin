@@ -93,6 +93,9 @@ function gw_grant_access() {
 			ln -s ${GW_BLKDEV_HOME}/${blk_name} ${GW_ACCESS_BLKDEV_HOME}/${blk}
 		fi
 	done
+
+	# Board specific devices
+	command -v gw_grant_access_board &>/dev/null && (gw_grant_access_board || true) || true
 }
 
 function gw_init() {
