@@ -11,7 +11,7 @@ function get_device() {
 export LOGS_HOME=/run/${IOTDIN}/log
 TIMESTAMP_FORMAT="%Y%m%d_%H%M%S"
 
-DEV_ID="opt/iotdin-imx8p/shell/iotdin_id.sh"
+DEV_ID="/opt/iotdin-imx8p/shell/iotdin_id.sh"
 
 # Full stop if the device id is incorrect
 ${DEV_ID} || exit 0
